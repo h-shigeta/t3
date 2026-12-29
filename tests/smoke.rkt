@@ -1,0 +1,13 @@
+#lang racket
+(require t3 rackunit)
+(define sample "foo a\n\tbar b\n\t. c\n")
+(define forest (read-t3 (open-input-string sample)))
+(check-equal? forest '((foo a (bar b) c)))
+(check-equal? (call-with-output-string (lambda (out) (write-t3 forest out)))
+              "foo a (bar b) c\n")
+(define forms (read-t3-syntax (open-input-string sample) #:source "smoke.t3"))
+(check-equal? (map syntax->datum forms) forest)
+(check-equal? (syntax-source (car forms)) "smoke.t3")
+(check-exn (lambda (e) (and (exn:fail:t3? e) (eq? (exn:fail:t3-code e) 'E006)))
+           (lambda () (read-t3 (open-input-string "foo\tbar"))))
+(displayln "consumer: (require t3), Reader, Writer, Syntax Object and diagnostics OK")
