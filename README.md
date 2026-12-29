@@ -1,21 +1,43 @@
 # t3-form 0.9.3
 
-t3-form は、S 式の木構造（リスト構造）を、行とタブによるインデント、ドット行によって記述するテキスト形式です。特定の評価規則・型・アプリケーションの意味論は規定せず、この版の字句処理は Racket Reader に基づきます。
+[日本語のREADME](README.ja.md) · [Format specification (Japanese)](t3-form-spec-v0.9.3.md)
 
-## 導入 (Racket)
+**t3-form** is a lightweight, S-expression-compatible text format for
+tree-structured data. Physical lines, TAB indentation, and dot lines
+express list structure without requiring parentheses around every list.
+It does not prescribe evaluation, types, or application-specific semantics.
 
-GitHub から取得し、独立した Racket パッケージとしてインストールできます。
+For example, the following t3-form document:
 
-```sh
-git clone https://github.com/h-shigeta/t3.git
-cd t3
+```text
+article
+	title "Hello"
+	tags
+		. racket data
 ```
 
+represents the S-expression `(article (title "Hello") (tags racket data))`.
+Indentation must use actual TAB characters, not spaces.
+
+This release provides a Racket reader and writer based on the Racket
+datum reader. It is designed to serve as a data format as well as a
+surface syntax for languages built on S-expressions.
+
+## Install
+
+Install directly from GitHub:
+
 ```sh
-raco pkg install --name t3 --copy .
+raco pkg install --auto https://github.com/h-shigeta/t3.git
 ```
 
-Racket で次のように使用します。インデントには実際の TAB 文字を使います。
+Or, from a local checkout:
+
+```sh
+raco pkg install --auto --name t3 --copy .
+```
+
+## Quick start
 
 ```racket
 #lang racket
@@ -23,28 +45,50 @@ Racket で次のように使用します。インデントには実際の TAB �
 
 (define source "foo a\n\tbar b\n\t. c\n")
 (define forest (read-t3 (open-input-string source)))
-;; => '((foo a (bar b) c))
+;; '((foo a (bar b) c))
 
-(call-with-output-string (lambda (out) (write-t3 forest out)))
-;; => "foo a (bar b) c\n"
+(call-with-output-string
+ (lambda (out) (write-t3 forest out)))
+;; "foo a (bar b) c\n"
 ```
 
-`read-t3-syntax` は構文オブジェクトを返し、`exn:fail:t3?` と `exn:fail:t3-code` で t3 固有のエラーを識別できます。
+A document represents a sequence of top-level lists (a forest).
+A normal line creates a list; its indentation selects its parent.
+A dot line appends datums to the parent without creating another list.
+Individual datums must fit on a single physical line.
 
-## 開発と検証
+## API and documentation
 
-- `t3.org`: Emacs Org-mode による実装原本 (2026-12-23)
-- `t3.rkt`: Org Babel で生成される Reader/Writer
-- `t3-form-spec-v0.9.3.md`: 仕様書
-- `main.rkt`, `info.rkt`: 独立 Racket パッケージ用エントリポイントとメタデータ
+- `read-t3`: read a forest of Racket datums.
+- `read-t3-syntax`: read a list of syntax objects with source locations.
+- `write-t3`: write a forest in a normalized, one-line-per-form representation.
+- `exn:fail:t3?` and `exn:fail:t3-code`: identify t3-form read errors.
+
+The full English manual is written in Scribble. After installation,
+run `raco docs t3` to open the documentation. For an HTML build in the
+checkout after installation:
+
+```sh
+raco scribble --html --dest doc scribblings/t3.scrbl
+```
+
+The writer preserves representable datum structure, not original whitespace,
+comments, or source locations. The 0.9.3 reader does not support multiline
+datums or top-level atoms.
+
+## Development
+
+The literate source is `t3.org`. It generates `t3.rkt`, this README,
+and `scribblings/t3.scrbl`. The generated files are committed so users
+do not need Emacs to install the package.
 
 ```sh
 emacs --batch -Q --eval "(require 'org)" --eval "(require 'ob-tangle)" --eval '(org-babel-tangle-file "t3.org")'
-raco test t3.rkt
+raco test t3.rkt tests/smoke.rkt
 ```
 
-`t3.org` 内の旧検証状況は原本の履歴として残しています。今回の実行検証結果は `VALIDATION.md` を参照してください。
+See [VALIDATION.md](VALIDATION.md) for the initial release test results.
 
-## ライセンス
+## License
 
 [MIT License](LICENSE)
