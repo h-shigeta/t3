@@ -76,9 +76,31 @@ The writer preserves representable datum structure, not original whitespace,
 comments, or source locations. The 0.9.3 reader does not support multiline
 datums or top-level atoms.
 
+## Related Work
+
+Several Scheme Requests for Implementation (SRFIs) explore related
+indentation-sensitive S-expression notations:
+
+- [SRFI 49: Indentation-sensitive syntax (I-expressions)](https://srfi.schemers.org/srfi-49/)
+  (2005) uses indentation to express nested structure.
+- [SRFI 110: Sweet-expressions (t-expressions)](https://srfi.schemers.org/srfi-110/)
+  (2013) combines indentation with infix and conventional function-call
+  notation from SRFI 105.
+- [SRFI 119: Wisp](https://srfi.schemers.org/srfi-119/) (2015) uses a
+  small set of additional syntax elements, including dot-prefixed
+  continuation lines. This is particularly similar to t3-form's dot lines.
+
+t3-form is a separate, general-purpose tree-structured data format, not
+an implementation of or a compatibility layer for these SRFIs. It uses
+TAB-only indentation, creates a list for every normal physical line
+(even a singleton), and appends datums directly to the parent with dot
+lines. Datums must fit on one physical line in version 0.9.3. Evaluation,
+infix notation, and application-specific semantics are left to the
+consuming language.
+
 ## Development
 
-The literate source is `t3.org`. It generates `t3.rkt`, this README,
+The literate source is `t3.org`. It generates `t3.rkt`, both READMEs,
 and `scribblings/t3.scrbl`. The generated files are committed so users
 do not need Emacs to install the package.
 

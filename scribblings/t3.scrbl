@@ -174,6 +174,32 @@ For example:
 ]
 This produces @racketresult['E006].
 
+@section{Related Work}
+
+Several Scheme Requests for Implementation (SRFIs) explore related
+indentation-sensitive S-expression notations:
+
+@itemlist[
+ @item{@hyperlink["https://srfi.schemers.org/srfi-49/"]{SRFI 49:
+ Indentation-sensitive syntax (I-expressions)} (2005) uses indentation
+ to express nested structure.}
+ @item{@hyperlink["https://srfi.schemers.org/srfi-110/"]{SRFI 110:
+ Sweet-expressions (t-expressions)} (2013) combines indentation with
+ infix and conventional function-call notation from SRFI 105.}
+ @item{@hyperlink["https://srfi.schemers.org/srfi-119/"]{SRFI 119:
+ Wisp} (2015) uses a small set of additional syntax elements, including
+ dot-prefixed continuation lines, which are particularly similar to
+ t3-form's dot lines.}
+]
+
+t3-form is a separate, general-purpose tree-structured data format, not
+an implementation of or a compatibility layer for these SRFIs. It uses
+TAB-only indentation, creates a list for every normal physical line
+(even a singleton), and appends datums directly to the parent with dot
+lines. Datums must fit on one physical line in version 0.9.3. Evaluation,
+infix notation, and application-specific semantics are left to the
+consuming language.
+
 @section{Scope and Development}
 
 This manual describes t3-form 0.9.3 and the current Racket
